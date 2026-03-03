@@ -1,0 +1,319 @@
+<html>
+  <head>
+    <title>Extraction Agent</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap" rel="stylesheet">
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-physics-system@v4.2.2/dist/aframe-physics-system.min.js"></script>
+    <script src="player.js"></script>
+    <script src="items.js"></script>
+    <script src="script.js"></script>
+    <script src="maze.js"></script>
+    <style>
+      body{
+        margin:0;
+        font-family: 'Orbitron', Arial, sans-serif;
+      }
+      .font{
+        font-size: 2rem;
+        margin: 0 0 10px;
+        color: #90ee90;
+        font-weight: bold;
+        text-shadow: 0 0 5px #00ffcc;
+      }
+      #startScreenContainer,#gameOverContainer{
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index:5;
+        background-color:rgba(0,0,0,0.8);
+      }
+
+      #startScreen{
+        width:600px;
+        height:600px;
+        /* background-color:rgba(100,100,100,0.8); */
+      }
+      #gameOverScreen{
+        width:600px;
+        height:500px;
+        /* background-color:rgba(100,100,100,0.8); */
+      }
+      .container{
+        display:flex;
+      }
+      .center{
+        justify-content: center;
+        align-items: center;
+      }
+      button {
+        background-color: #00fff7;
+        border: none;
+        color: #121528;
+        font-weight: bold;
+        padding: 14px 40px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1.1rem;
+        display: block;
+        margin: 25px auto;
+        box-shadow: 0 0 15px #00fff7;
+      }
+
+      button:hover {
+        background-color: #00b7d9;
+      }
+      .lock-hud {
+        background: black;
+        color: #00e5ff;
+        padding: 12px 16px;
+        border: 2px solid #00e5ff;
+        border-radius: 8px;
+        box-shadow: 0 0 20px #00fff7;
+      }
+      /* === Secure Input Fields === */
+      input[type="text"],
+      input[type="password"],
+      textarea {
+        width: 100%;
+        padding: 12px 14px;
+        margin-top: 6px;
+
+        background: #050b18;
+        color: #e6faff;
+        font-size: 1rem;
+        letter-spacing: 0.5px;
+
+        border: 2px solid rgba(0, 255, 255, 0.4);
+        border-radius: 8px;
+
+        outline: none;
+        transition: 
+          border-color 0.3s ease,
+          box-shadow 0.3s ease,
+          background 0.3s ease;
+      }
+
+      /* Placeholder text */
+      input::placeholder,
+      textarea::placeholder {
+        color: rgba(180, 240, 255, 0.5);
+      }
+
+      /* Focus glow */
+      input:focus,
+      textarea:focus {
+        background: #07142c;
+        border-color: #00ffff;
+        box-shadow:
+          0 0 10px rgba(0, 255, 255, 0.6),
+          0 0 25px rgba(0, 255, 255, 0.4);
+      }
+      #communicationLink{
+        color: #00ffcc;
+        font-weight: bold;
+        margin:5px 0px;
+        letter-spacing: 0.5em;
+        font-size:2rem;
+        
+      }
+      #teamMembers span {
+         margin:0 20px;
+      }
+      /* Shield container */
+.shield {
+  position: relative;
+  width: 250px;
+  height: 250px;
+  margin: auto;
+}
+
+/* Make SVG fill shield */
+.shield svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Outer circle */
+.outer-circle {
+  fill: #062a3a;
+  stroke: #00ffcc;
+  stroke-width: 4;
+}
+
+/* Inner circle */
+.inner-circle {
+  fill: #0d1f2d;
+}
+
+/* Circular text */
+.shield text {
+  fill: #00ffcc;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+/* Center CFM text */
+.center-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 40px;
+  font-weight: bold;
+  color: #00ffcc;
+  text-shadow: 0 0 15px #00ffcc;
+}
+.outer-circle {
+  fill: #062a3a;
+  stroke: #00ffcc;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 10px #00ffcc);
+}
+#gameOverScreen > .container {
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+    </style>
+  </head>
+  <body>
+    <div class="container center" id="startScreenContainer">
+      <div id="startScreen" class="lock-hud container center" style="flex-direction: column;padding:30px">
+        <span style="text-shadow: 0px 0px 20px #00ffcc;font-size:2rem">Infiltration</span>
+        <span>Extraction Agent</span>
+
+        <p style="color: #00ffcc;">
+          Its your mission to navigate the ventilation system, retrieve the 
+          power cells and escape before time runs out. The Intelligence Agent can guide you
+          through the ventilation system with a slighlty outdated map that was recovered.  Work as 
+          a team to complete the mission. 
+        </p>
+        <form id="roomRegister">
+          <label>
+            <strong>Communication Link</strong><hr> Provide the intelligence agent the following code.
+            <div id="communicationLink" ></div>
+          </label>
+          <br><br>
+          <label>
+            <strong>Mission Agents</strong><hr> Record below the names of all the agents on the CFM team<br>(comma separate names)
+            <input type="text" id="missionAgents" placeholder="Alex, Jordan, Sam" required />
+          </label>
+        </form>
+        <button id="startButton">Start Mission</button>
+      </div>
+    </div>
+    <div class="container center" id="gameOverContainer" style="display:none">
+      <div id="gameOverScreen" class="lock-hud container center" style="flex-direction: column;padding:30px">
+        <span style="text-shadow: 0px 0px 20px #00ffcc;font-size:2rem">Infiltration</span>
+        <span>Mission Accomplished</span>
+
+        <p style="color: #00ffcc;">
+          Teamwork prevailed! CFM team successfully navigated the ventilation system, extracted the 
+          power cells and escaped in time.  The world will sleep well tonight.
+        </p>
+        <h2>CFM Team</h2>
+        <div id="teamMembers">
+          <span class="lock-hud">&#9762; Renne</span>
+          <span class="lock-hud">&#9762; Castro</span>
+        </div>
+        <div class="container">
+          <div id="missionCode" style="flex:1;"></div>
+          <div class="shield" style="flex:1">
+            <svg viewBox="0 0 300 300">
+              <defs>
+                <path id="circlePath"
+                      d="M150,150
+                        m-110,0
+                        a110,110 0 1,1 220,0
+                        a110,110 0 1,1 -220,0"/>
+              </defs>
+
+              <circle cx="150" cy="150" r="120" class="outer-circle"/>
+              <ellipse cx="150" cy="110" rx="90" ry="40"
+              fill="white"
+              opacity="0.08"/>
+              <circle cx="150" cy="150" r="90" class="inner-circle"/>
+
+              <text>
+                <textPath href="#circlePath"
+                          startOffset="50%"
+                          text-anchor="middle"
+                          textLength="670"
+                          dominant-baseline="middle">
+                  CAREER AND FINANCIAL MANAGEMENT ORGANIZATION
+                </textPath>
+              </text>
+            </svg>
+
+            <div class="center-text">
+              CFM
+            </div>
+          </div>
+          <div id="finishTime" style="flex:1;text-align:center"></div>
+        </div>
+        
+
+      </div>
+    </div>
+
+    <div id="coord" class="font" style="position:absolute; left: 10px; top:0px;z-index:4"></div>
+    <div id="codeReminder" class="font" style="position:absolute; right: 10px; top:0px;z-index:4"></div>
+    <div id="timer" class="font" style="position:absolute; top:50px;z-index:4"></div>
+    <!-- https://www.toptal.com/designers/htmlarrows/symbols/ -->
+    <div id="cells" class="font" style="position:absolute;left:10;top:100px;z-index:4">&#9762; 0</div>
+    <a-scene light="defaultLightsEnabled: false" background="black">
+      <a-entity light="type: ambient; color: #000; intensity:0.05;" ></a-entity>
+      <a-assets>
+        <img id="texture" src="tile.jpg" />
+        <img id="energy" src="energy.jpg" />
+        <img id="construction" src="construction.png" />
+      </a-assets>
+      <a-plane static-body position="0 0 -4" repeat="40 40" src="#texture" rotation="-90 0 0" width="40" height="40" color="#FFF"></a-plane>
+      <a-plane static-body position="0 2 -4" repeat="40 40" src="#texture" rotation="90 0 0" width="40" height="40" color="#FFF"></a-plane>
+      <a-sky color="#ECECEC"></a-sky>
+      <a-entity id="rig" position="-3 1.6 -3">
+        <a-camera wasd-controls="enabled:false" position="0 0 0" look-controls="enabled:false">
+          <a-entity id="flashlight" light="type: spot; color: #FFF;distance:3; penumbra:1;">
+          </a-entity>
+        </a-camera>
+      </a-entity>
+    </a-scene>
+     <script type="module">
+      // Import the functions you need from the SDKs you need
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+      // TODO: Add SDKs for Firebase products that you want to use
+      // https://firebase.google.com/docs/web/setup#available-libraries
+      import { getDatabase, ref, set, push, onChildAdded, onChildChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+      // Your web app's Firebase configuration
+      const firebaseConfig = {
+        apiKey: "AIzaSyBKL0lkidwgywNyWlQq06vO5ql63-Yg27c",
+        authDomain: "castrodevstore-6734a.firebaseapp.com",
+        databaseURL: "https://castrodevstore-6734a-default-rtdb.firebaseio.com",
+        projectId: "castrodevstore-6734a",
+        storageBucket: "castrodevstore-6734a.firebasestorage.app",
+        messagingSenderId: "839106091106",
+        appId: "1:839106091106:web:844de5f30809ee3b44193b"
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app)
+
+      const communicationLink = generateCommunicationLink();
+      set(ref(db, "/TrackerLocation/" + communicationLink), {
+              'loc': "",
+              'agents': ""
+      });
+      document.getElementById("communicationLink").innerHTML = communicationLink;
+      window.set = set;
+      window.db = db;
+      window.ref = ref;
+      window.communicationLink = communicationLink;
+  </script>
+  </body>
+</html>

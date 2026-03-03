@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Intelligence Agent</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: 'Orbitron', Arial, sans-serif;
+    }
+
+    canvas {
+      background-color: white;
+      box-shadow: 0 0 15px rgba(0,0,0,0.6);
+    }
+
+    #startScreenContainer{
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index:5;
+        background-color:rgba(0,0,0,0.8);
+      }
+
+      #startScreen{
+        width:600px;
+        height:500px;
+        /* background-color:rgba(100,100,100,0.8); */
+      }
+      .container{
+        display:flex;
+      }
+      .center{
+        justify-content: center;
+        align-items: center;
+      }
+      button {
+        background-color: #00fff7;
+        border: none;
+        color: #121528;
+        font-weight: bold;
+        padding: 14px 40px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1.1rem;
+        display: block;
+        margin: 25px auto;
+        box-shadow: 0 0 15px #00fff7;
+      }
+
+      button:hover {
+        background-color: #00b7d9;
+      }
+      .lock-hud {
+        background: black;
+        color: #00e5ff;
+        padding: 12px 16px;
+        border: 2px solid #00e5ff;
+        border-radius: 8px;
+        box-shadow: 0 0 20px #00fff7;
+      }
+      /* === Secure Input Fields === */
+      input[type="text"],
+      input[type="password"],
+      textarea {
+        width: 100%;
+        padding: 12px 14px;
+        margin-top: 6px;
+
+        background: #050b18;
+        color: #e6faff;
+        font-size: 1rem;
+        letter-spacing: 0.5px;
+
+        border: 2px solid rgba(0, 255, 255, 0.4);
+        border-radius: 8px;
+
+        outline: none;
+        transition: 
+          border-color 0.3s ease,
+          box-shadow 0.3s ease,
+          background 0.3s ease;
+      }
+
+      /* Placeholder text */
+      input::placeholder,
+      textarea::placeholder {
+        color: rgba(180, 240, 255, 0.5);
+      }
+
+      /* Focus glow */
+      input:focus,
+      textarea:focus {
+        background: #07142c;
+        border-color: #00ffff;
+        box-shadow:
+          0 0 10px rgba(0, 255, 255, 0.6),
+          0 0 25px rgba(0, 255, 255, 0.4);
+      }
+  </style>
+  <script src="maze.js"></script>
+</head>
+<body>
+    <div class="container center" id="startScreenContainer">
+      <div id="startScreen" class="lock-hud container center" style="flex-direction: column;padding:30px">
+        <span style="text-shadow: 0px 0px 20px #00ffcc;font-size:2rem">Infiltration</span>
+        <span>Intelligence Agent</span>
+
+        <p style="color: #00ffcc;">
+          Its your mission to provide the Extraction Agent intelligence information in order to navigate
+           the ventilation system, retrieve the power cells and escape before time runs out. Note that the 
+           map recovered of the ventilation system is slighlty outdated .  Work as 
+          a team to complete the mission. 
+        </p>
+        <form id="enterCommunicationLink">
+          <div>
+            <strong>Communication Link</strong><hr>Retrieve the code from the Extraction Agent
+            <input type="text" id="communicationLink" placeholder="Enter code" style="width:95%" required />
+          </div>
+        </form>
+        <button id="startButton">Start Mission</button>
+      </div>
+    </div>
+    <div id="output" style="position:absolute;left:10px;top:10px;color:#00e5ff"></div>
+    <canvas id="mazeCanvas"></canvas>
+</body>
+
+<script>
+document.getElementById("startButton").addEventListener("click",function(){
+  document.getElementById("startScreenContainer").style.display = "none"
+  communicationLink = document.getElementById("communicationLink").value.toUpperCase();
+
+  onValue(ref(db, "/TrackerLocation/" + communicationLink), (snapshot) => {
+    const data = snapshot.val();
+    if (!data || !data.loc) return;
+
+    // Example: "(1,2)"
+    const coords = data.loc.replace(/[()]/g, "").split(",");
+    const row = parseInt(coords[1]);
+    const col = parseInt(coords[0]);
+
+    // Clear and redraw maze
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawMaze();
+    drawGrid();
+    // Draw player circle
+    drawPlayer(row, col);
+  });
+})
+let admin = false;
+window.addEventListener("keypress",function(e){
+  if(e.key == "h"){
+    admin = !admin;
+  }
+  drawMaze();
+  drawGrid();
+  drawPlayer(row, col);
+  output.innerHTML = (admin)?"Admin":"";
+})
+const canvas = document.getElementById("mazeCanvas");
+const ctx = canvas.getContext("2d");
+
+const tileSize = 25;
+
+canvas.width = maze[0].length * tileSize;
+canvas.height = maze.length * tileSize;
+
+function drawMaze() {
+  for (let row = 0; row < maze.length; row++) {
+    for (let col = 0; col < maze[row].length; col++) {
+
+      let cell = maze[row][col];
+
+      if (cell === "x") {
+        ctx.fillStyle = "black"; // Wall
+      } else if (cell === "-") {
+        ctx.fillStyle = "white"; // Path
+      } else if (cell === "O") {
+        ctx.fillStyle = "green"; // Start
+      } else if (cell === "E") {
+        ctx.fillStyle = "red"; // Exit
+      } else if (cell === "K") {
+        ctx.fillStyle = "purple"; // Key
+      }else if (cell === "W") {
+        if(admin){
+          ctx.fillStyle = "gray"; // Obstacle - Admin Display
+        }else{
+          ctx.fillStyle = "white"; //Obstacle - Player Display
+        }
+      }
+
+      ctx.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
+    }
+  }
+}
+
+drawMaze();
+drawGrid();
+function drawPlayer(row, col) {
+  const centerX = col * tileSize + tileSize / 2;
+  const centerY = row * tileSize + tileSize / 2;
+  const radius = tileSize / 3;
+
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+  ctx.fillStyle = "blue";
+  ctx.fill();
+  ctx.closePath();
+}
+function drawGrid() {
+  ctx.strokeStyle = "rgba(0,0,0,0.2)";
+  ctx.lineWidth = 1;
+  ctx.font = "10px Arial";
+  ctx.fillStyle = "white";
+
+  let rows = maze.length;
+  let cols = maze[0].length;
+
+  // Draw vertical lines + column labels
+  for (let col = 0; col <= cols; col++) {
+    let x = col * tileSize;
+
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, rows * tileSize);
+    ctx.stroke();
+
+    // Column numbers (top)
+    if (col < cols) {
+      ctx.fillText(col, x + tileSize / 2 - 4, 10);
+    }
+  }
+
+  // Draw horizontal lines + row labels
+  for (let row = 0; row <= rows; row++) {
+    let y = row * tileSize;
+
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(cols * tileSize, y);
+    ctx.stroke();
+
+    // Row numbers (left side)
+    if (row < rows) {
+      ctx.fillText(row, 2, y + tileSize / 2 + 3);
+    }
+  }
+}
+</script>
+<script type="module">
+      // Import the functions you need from the SDKs you need
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+      // TODO: Add SDKs for Firebase products that you want to use
+      // https://firebase.google.com/docs/web/setup#available-libraries
+      import { getDatabase, ref, set, push, onChildAdded, onChildChanged, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+      // Your web app's Firebase configuration
+      const firebaseConfig = {
+        apiKey: "AIzaSyBKL0lkidwgywNyWlQq06vO5ql63-Yg27c",
+        authDomain: "castrodevstore-6734a.firebaseapp.com",
+        databaseURL: "https://castrodevstore-6734a-default-rtdb.firebaseio.com",
+        projectId: "castrodevstore-6734a",
+        storageBucket: "castrodevstore-6734a.firebasestorage.app",
+        messagingSenderId: "839106091106",
+        appId: "1:839106091106:web:844de5f30809ee3b44193b"
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app)
+
+      window.onValue = onValue;
+      window.db = db;
+      window.ref = ref;
+
+      console.log("Ready")
+
+  </script>
+
+
+</html>
